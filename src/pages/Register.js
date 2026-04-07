@@ -14,6 +14,7 @@ import {
   Radio,
   RadioGroup,
   Stack,
+  SimpleGrid,
   useToast,
   useColorModeValue,
   Link,
@@ -32,9 +33,18 @@ export default function Register() {
     name: '',
     email: '',
     password: '',
+    phone: '',
+    city: '',
+    state: '',
+    country: 'United Kingdom',
+    postcode: '',
     role: searchParams.get('role') || 'student',
   });
   const [loading, setLoading] = useState(false);
+
+  const handleChange = (field) => (e) => {
+    setFormData({ ...formData, [field]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,7 +63,7 @@ export default function Register() {
     } catch (err) {
       toast({
         title: 'Error',
-        description: 'Failed to create account. Please try again.',
+        description: err.message || 'Failed to create account. Please try again.',
         status: 'error',
         duration: 3000,
         isClosable: true,
@@ -82,7 +92,7 @@ export default function Register() {
                   <FormLabel>Full Name</FormLabel>
                   <Input
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={handleChange('name')}
                     placeholder="Enter your full name"
                     size="lg"
                   />
@@ -93,7 +103,7 @@ export default function Register() {
                   <Input
                     type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={handleChange('email')}
                     placeholder="Enter your email"
                     size="lg"
                   />
@@ -105,7 +115,7 @@ export default function Register() {
                     <Input
                       type={showPassword ? 'text' : 'password'}
                       value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                      onChange={handleChange('password')}
                       placeholder="Create a password"
                     />
                     <InputRightElement>
@@ -131,6 +141,60 @@ export default function Register() {
                       <Radio value="tutor">Tutor</Radio>
                     </Stack>
                   </RadioGroup>
+                </FormControl>
+
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} width="full">
+                  <FormControl>
+                    <FormLabel>Phone Number</FormLabel>
+                    <Input
+                      value={formData.phone}
+                      onChange={handleChange('phone')}
+                      placeholder="+44 7123 456789"
+                      size="lg"
+                    />
+                  </FormControl>
+
+                  <FormControl isRequired>
+                    <FormLabel>Postcode</FormLabel>
+                    <Input
+                      value={formData.postcode}
+                      onChange={handleChange('postcode')}
+                      placeholder="SW1A 1AA"
+                      size="lg"
+                    />
+                  </FormControl>
+                </SimpleGrid>
+
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} width="full">
+                  <FormControl>
+                    <FormLabel>City</FormLabel>
+                    <Input
+                      value={formData.city}
+                      onChange={handleChange('city')}
+                      placeholder="London"
+                      size="lg"
+                    />
+                  </FormControl>
+
+                  <FormControl>
+                    <FormLabel>County / State</FormLabel>
+                    <Input
+                      value={formData.state}
+                      onChange={handleChange('state')}
+                      placeholder="Greater London"
+                      size="lg"
+                    />
+                  </FormControl>
+                </SimpleGrid>
+
+                <FormControl isRequired>
+                  <FormLabel>Country</FormLabel>
+                  <Input
+                    value={formData.country}
+                    onChange={handleChange('country')}
+                    placeholder="United Kingdom"
+                    size="lg"
+                  />
                 </FormControl>
 
                 <Button

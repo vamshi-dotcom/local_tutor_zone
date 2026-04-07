@@ -3,41 +3,71 @@ import {
   Box,
   Container,
   Heading,
-  Text,
   Button,
   VStack,
   FormControl,
   FormLabel,
   Input,
-  Textarea,
   Avatar,
   useToast,
   useColorModeValue,
   Divider,
+  SimpleGrid,
 } from '@chakra-ui/react';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Profile() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
   const toast = useToast();
   const bgColor = useColorModeValue('white', 'gray.800');
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
-    phone: '',
-    location: '',
-    bio: '',
+    phone: user?.phone || '',
+    city: user?.city || '',
+    state: user?.state || '',
+    country: user?.country || 'United Kingdom',
+    postcode: user?.postcode || '',
   });
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleChange = (field) => (e) => {
+    setFormData({ ...formData, [field]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    toast({
-      title: 'Profile Updated',
-      description: 'Your profile has been successfully updated.',
-      status: 'success',
-      duration: 3000,
-      isClosable: true,
-    });
+
+    setLoading(true);
+
+    try {
+      await updateProfile({
+        name: formData.name,
+        phone: formData.phone,
+        city: formData.city,
+        state: formData.state,
+        country: formData.country,
+        postcode: formData.postcode,
+      });
+
+      toast({
+        title: 'Profile Updated',
+        description: 'Your profile has been successfully updated.',
+        status: 'success',
+        duration: 3000,
+        isClosable: true,
+      });
+    } catch (error) {
+      toast({
+        title: 'Update Failed',
+        description: error.message || 'Could not update your profile.',
+        status: 'error',
+        duration: 3000,
+        isClosable: true,
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -59,48 +89,65 @@ export default function Profile() {
                   <FormLabel>Full Name</FormLabel>
                   <Input
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={handleChange('name')}
                   />
                 </FormControl>
 
                 <FormControl>
                   <FormLabel>Email Address</FormLabel>
-                  <Input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  />
+                  <Input type="email" value={formData.email} isReadOnly />
                 </FormControl>
+
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} width="full">
+                  <FormControl>
+                    <FormLabel>Phone Number</FormLabel>
+                    <Input
+                      value={formData.phone}
+                      onChange={handleChange('phone')}
+                      placeholder="+44 7123 456789"
+                    />
+                  </FormControl>
+
+                  <FormControl>
+                    <FormLabel>Postcode</FormLabel>
+                    <Input
+                      value={formData.postcode}
+                      onChange={handleChange('postcode')}
+                      placeholder="SW1A 1AA"
+                    />
+                  </FormControl>
+                </SimpleGrid>
+
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} width="full">
+                  <FormControl>
+                    <FormLabel>City</FormLabel>
+                    <Input
+                      value={formData.city}
+                      onChange={handleChange('city')}
+                      placeholder="London"
+                    />
+                  </FormControl>
+
+                  <FormControl>
+                    <FormLabel>County / State</FormLabel>
+                    <Input
+                      value={formData.state}
+                      onChange={handleChange('state')}
+                      placeholder="Greater London"
+                    />
+                  </FormControl>
+                </SimpleGrid>
 
                 <FormControl>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel>Country</FormLabel>
                   <Input
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="Enter your phone number"
+                    value={formData.country}
+                    onChange={handleChange('country')}
+                    placeholder="United Kingdom"
                   />
                 </FormControl>
 
-                <FormControl>
-                  <FormLabel>Location</FormLabel>
-                  <Input
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    placeholder="City, State"
-                  />
-                </FormControl>
-
-                <FormControl>
-                  <FormLabel>Bio</FormLabel>
-                  <Textarea
-                    value={formData.bio}
-                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                    placeholder="Tell us about yourself"
-                    rows={4}
-                  />
-                </FormControl>
-
-                <Button type="submit" colorScheme="brand" size="lg" w="full">
+                <Button type="submit" colorScheme="brand" size="lg" w="full" isLoading={loading}>
                   Save Changes
                 </Button>
               </VStack>
