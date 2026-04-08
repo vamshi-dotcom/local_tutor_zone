@@ -99,16 +99,36 @@ export const tutorAPI = {
     return apiRequest(`/tutors/${id}`, 'GET');
   },
 
-  createTutorProfile: async (profileData) => {
-    return apiRequest('/tutors', 'POST', profileData);
+  getMyTutorProfile: async () => {
+    return apiRequest('/tutors/me/profile', 'GET');
   },
 
-  updateTutorProfile: async (id, profileData) => {
-    return apiRequest(`/tutors/${id}`, 'PUT', profileData);
+  updateTutorProfile: async (profileData) => {
+    return apiRequest('/tutors/me/profile', 'PUT', profileData);
   },
 
-  updateAvailability: async (id, availability) => {
-    return apiRequest(`/tutors/${id}/availability`, 'PUT', { availability });
+  addSubject: async (subjectData) => {
+    return apiRequest('/tutors/me/subjects', 'POST', subjectData);
+  },
+
+  removeSubject: async (subjectId) => {
+    return apiRequest(`/tutors/me/subjects/${subjectId}`, 'DELETE');
+  },
+
+  getMyAvailability: async () => {
+    return apiRequest('/tutors/me/availability', 'GET');
+  },
+
+  addAvailability: async (availabilityData) => {
+    return apiRequest('/tutors/me/availability', 'POST', availabilityData);
+  },
+
+  deleteAvailability: async (availabilityId) => {
+    return apiRequest(`/tutors/me/availability/${availabilityId}`, 'DELETE');
+  },
+
+  getTopTutors: async (limit = 6) => {
+    return apiRequest(`/tutors/top?limit=${limit}`, 'GET');
   }
 };
 
@@ -117,30 +137,66 @@ export const bookingAPI = {
     return apiRequest('/bookings', 'POST', bookingData);
   },
 
-  getUserBookings: async () => {
-    return apiRequest('/bookings', 'GET');
+  getUserBookings: async (params = {}) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return apiRequest(`/bookings/my-bookings${queryParams ? `?${queryParams}` : ''}`, 'GET');
+  },
+
+  getTutorBookings: async (params = {}) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return apiRequest(`/bookings/tutor-bookings${queryParams ? `?${queryParams}` : ''}`, 'GET');
   },
 
   updateBookingStatus: async (id, status) => {
     return apiRequest(`/bookings/${id}`, 'PATCH', { status });
   },
 
-  cancelBooking: async (id) => {
-    return apiRequest(`/bookings/${id}/cancel`, 'POST');
+  cancelBooking: async (id, reason = '') => {
+    return apiRequest(`/bookings/${id}/cancel`, 'PUT', { reason });
+  },
+
+  confirmPayment: async (id, paymentData) => {
+    return apiRequest(`/bookings/${id}/payment`, 'PUT', paymentData);
+  },
+
+  respondToBooking: async (id, responseData) => {
+    return apiRequest(`/bookings/${id}/respond`, 'PUT', responseData);
+  },
+
+  completeBooking: async (id) => {
+    return apiRequest(`/bookings/${id}/complete`, 'PUT');
+  },
+
+  checkAvailability: async (params) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return apiRequest(`/bookings/check-availability?${queryParams}`, 'GET');
   }
 };
 
 export const reviewAPI = {
-  createReview: async (tutorId, reviewData) => {
-    return apiRequest(`/tutors/${tutorId}/reviews`, 'POST', reviewData);
+  createReview: async (reviewData) => {
+    return apiRequest('/reviews', 'POST', reviewData);
   },
 
   getTutorReviews: async (tutorId) => {
-    return apiRequest(`/tutors/${tutorId}/reviews`, 'GET');
+    return apiRequest(`/reviews/tutor/${tutorId}`, 'GET');
   },
 
   updateReview: async (reviewId, reviewData) => {
     return apiRequest(`/reviews/${reviewId}`, 'PUT', reviewData);
+  },
+
+  getMyReviews: async (params = {}) => {
+    const queryParams = new URLSearchParams(params).toString();
+    return apiRequest(`/reviews/my-reviews${queryParams ? `?${queryParams}` : ''}`, 'GET');
+  },
+
+  deleteReview: async (reviewId) => {
+    return apiRequest(`/reviews/${reviewId}`, 'DELETE');
+  },
+
+  markHelpful: async (reviewId) => {
+    return apiRequest(`/reviews/${reviewId}/helpful`, 'PUT');
   }
 };
 
@@ -159,13 +215,13 @@ export const searchAPI = {
     const searchParams = new URLSearchParams({ q: query, ...filters }).toString();
     return apiRequest(`/search${searchParams ? `?${searchParams}` : ''}`, 'GET');
   },
-
+  
   getSubjects: async () => {
-    return apiRequest('/subjects', 'GET');
+    return apiRequest('/search/subjects', 'GET');
   },
-
+  
   getLocations: async () => {
-    return apiRequest('/locations', 'GET');
+    return apiRequest('/search/locations', 'GET');
   }
 };
 

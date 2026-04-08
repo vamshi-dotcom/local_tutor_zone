@@ -1,16 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Container,
   Heading,
   Text,
   Button,
-  Stack,
   VStack,
   HStack,
   SimpleGrid,
   Icon,
-  Image,
   useColorModeValue,
   Badge,
   Avatar,
@@ -29,15 +27,16 @@ import {
   StarIcon,
   ShieldIcon,
   MapPinIcon,
-  UsersIcon,
   BookOpenIcon,
   ClockIcon,
   ArrowRightIcon,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { tutorAPI } from '../services/api';
 
 export default function Home() {
   const navigate = useNavigate();
+  const [tutors, setTutors] = useState([]);
   const bgGradient = useColorModeValue(
     'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
     'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
@@ -82,35 +81,18 @@ export default function Home() {
     },
   ];
 
-  const tutors = [
-    {
-      name: 'Anjali Sharma',
-      subject: 'Mathematics',
-      rating: 4.9,
-      reviews: 128,
-      price: '£20/hr',
-      location: 'London',
-      avatar: 'A',
-    },
-    {
-      name: 'Rahul Verma',
-      subject: 'Physics',
-      rating: 4.8,
-      reviews: 95,
-      price: '£24/hr',
-      location: 'Manchester',
-      avatar: 'R',
-    },
-    {
-      name: 'Priya Patel',
-      subject: 'Chemistry',
-      rating: 5.0,
-      reviews: 156,
-      price: '£22/hr',
-      location: 'Birmingham',
-      avatar: 'P',
-    },
-  ];
+  useEffect(() => {
+    const loadTopTutors = async () => {
+      try {
+        const response = await tutorAPI.getTopTutors(3);
+        setTutors(response?.data?.tutors || []);
+      } catch (error) {
+        setTutors([]);
+      }
+    };
+
+    loadTopTutors();
+  }, []);
 
   return (
     <Box>
@@ -322,9 +304,9 @@ export default function Home() {
           </VStack>
 
           <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={8}>
-            {tutors.map((tutor, index) => (
+            {tutors.map((tutor) => (
               <Box
-                key={index}
+                key={tutor.id}
                 bg="white"
                 borderRadius="xl"
                 overflow="hidden"
@@ -343,27 +325,27 @@ export default function Home() {
                     />
                     <Box>
                       <Heading size="md">{tutor.name}</Heading>
-                      <Text color="gray.600">{tutor.subject}</Text>
+                      <Text color="gray.600">{tutor.subjects?.split(',')[0]?.trim() || 'Tutor'}</Text>
                     </Box>
                   </Flex>
                   <VStack align="start" spacing={2} mb={4}>
                     <HStack>
                       <Icon as={MapPinIcon} size={16} color="gray.500" />
-                      <Text fontSize="sm" color="gray.600">{tutor.location}</Text>
+                      <Text fontSize="sm" color="gray.600">{[tutor.city, tutor.state].filter(Boolean).join(', ')}</Text>
                     </HStack>
                     <HStack>
                       <Icon as={StarIcon} size={16} color="yellow.500" />
-                      <Text fontSize="sm" fontWeight="bold">{tutor.rating}</Text>
-                      <Text fontSize="sm" color="gray.600">({tutor.reviews} reviews)</Text>
+                      <Text fontSize="sm" fontWeight="bold">{Number(tutor.rating_avg || 0).toFixed(1)}</Text>
+                      <Text fontSize="sm" color="gray.600">({tutor.rating_count || 0} reviews)</Text>
                     </HStack>
                     <Text fontSize="lg" fontWeight="bold" color="brand.500">
-                      {tutor.price}
+                      £{Number(tutor.hourly_rate || 0)}/hr
                     </Text>
                   </VStack>
                   <Button
                     w="full"
                     colorScheme="brand"
-                    onClick={() => navigate(`/tutor/${index}`)}
+                    onClick={() => navigate(`/tutor/${tutor.id}`)}
                   >
                     View Profile
                   </Button>

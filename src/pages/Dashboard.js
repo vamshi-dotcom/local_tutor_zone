@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   AlertIcon,
+  Badge,
   Box,
   Button,
   Card,
@@ -17,6 +18,8 @@ import {
   StatNumber,
   Text,
   VStack,
+  Wrap,
+  WrapItem,
   useColorModeValue,
 } from '@chakra-ui/react';
 import { useAuth } from '../contexts/AuthContext';
@@ -114,6 +117,7 @@ export default function Dashboard() {
   }
 
   const role = stats?.role || user?.role || 'student';
+  const tutorSubjects = stats?.subjects || [];
   const statCards =
     role === 'tutor'
       ? [
@@ -250,21 +254,44 @@ export default function Dashboard() {
 
             <Card bg={bgColor} borderRadius="xl" boxShadow="md">
               <CardBody>
-                <Heading size="md" mb={4}>Recent Activity</Heading>
-                <VStack spacing={3} align="stretch">
-                  {activities.length > 0 ? (
-                    activities.map((activity, index) => (
-                      <Box key={`${activity.booking_id || activity.date}-${index}`} w="full">
-                        <Text fontWeight="500">{activity.title}</Text>
-                        <Text fontSize="sm" color="gray.500">
-                          {formatDateLabel(activity.date)}{activity.status ? ` • ${activity.status}` : ''}
-                        </Text>
-                      </Box>
-                    ))
-                  ) : (
-                    <Text color={mutedText}>No recent activity yet.</Text>
-                  )}
-                </VStack>
+                <Heading size="md" mb={4}>{role === 'tutor' ? 'Subjects You Teach' : 'Recent Activity'}</Heading>
+                {role === 'tutor' ? (
+                  <VStack spacing={4} align="stretch">
+                    {tutorSubjects.length > 0 ? (
+                      <Wrap spacing={3}>
+                        {tutorSubjects.map((subject) => (
+                          <WrapItem key={subject.id}>
+                            <Badge colorScheme="brand" variant="subtle" px={3} py={2} borderRadius="full">
+                              {subject.name}
+                              {subject.rate ? ` • £${Number(subject.rate).toFixed(0)}/hr` : ''}
+                              {subject.experience_years ? ` • ${subject.experience_years} yrs` : ''}
+                            </Badge>
+                          </WrapItem>
+                        ))}
+                      </Wrap>
+                    ) : (
+                      <Text color={mutedText}>No subjects added yet.</Text>
+                    )}
+                    <Button variant="outline" onClick={() => navigate('/profile')}>
+                      Manage Tutor Profile
+                    </Button>
+                  </VStack>
+                ) : (
+                  <VStack spacing={3} align="stretch">
+                    {activities.length > 0 ? (
+                      activities.map((activity, index) => (
+                        <Box key={`${activity.booking_id || activity.date}-${index}`} w="full">
+                          <Text fontWeight="500">{activity.title}</Text>
+                          <Text fontSize="sm" color="gray.500">
+                            {formatDateLabel(activity.date)}{activity.status ? ` • ${activity.status}` : ''}
+                          </Text>
+                        </Box>
+                      ))
+                    ) : (
+                      <Text color={mutedText}>No recent activity yet.</Text>
+                    )}
+                  </VStack>
+                )}
               </CardBody>
             </Card>
           </SimpleGrid>
